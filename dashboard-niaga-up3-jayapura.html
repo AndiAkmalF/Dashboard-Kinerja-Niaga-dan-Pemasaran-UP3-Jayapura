@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kinerja Niaga dan Pemasaran UP3 Jayapura</title>
+<meta name="claude:search" content="Dashboard monitoring KPI Niaga dan Pemasaran PLN UP3 Jayapura. Pengguna mengisi target dan realisasi, lalu melihat persentase capaian, status, dan tren penjualan bulanan. Angka awal hanya contoh.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f8;--card:#fff;--ink:#10243a;--mute:#566a80;--line:#d3dde8;--blue:#0a4b8f;--cyan:#0090c8;--sun:#ffd100;--ok:#14804a;--warn:#9a6700;--bad:#c0362c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1724;--card:#14263a;--ink:#e8f0f8;--mute:#9db1c6;--line:#28405a;--blue:#7fc1ff;--cyan:#38bdf0;--ok:#4ecb87;--warn:#f0bd45;--bad:#ff837a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1724;--card:#14263a;--ink:#e8f0f8;--mute:#9db1c6;--line:#28405a;--blue:#7fc1ff;--cyan:#38bdf0;--ok:#4ecb87;--warn:#f0bd45;--bad:#ff837a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 14px 40px}
+h1{font:700 2.1rem/1.05 "Barlow Condensed",sans-serif;margin:0;border-left:8px solid var(--sun);padding-left:12px}
+h2{font-size:1.05rem;margin:28px 0 8px}
+p{color:var(--mute);margin:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.sum b{display:block;font:700 2.4rem "Barlow Condensed",sans-serif}
+.scroll{overflow-x:auto;padding:0}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:500}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px}
+td input{width:100px;text-align:right}
+.bar{width:130px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.months input{width:100%}
+svg{width:100%;height:auto;display:block}
+button{font:inherit;background:none;color:var(--blue);border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Kinerja Niaga dan Pemasaran UP3 Jayapura</h1>
+<p>Angka awal hanyalah <b>contoh</b>, bukan data PLN. Ganti dengan data resmi; isian tersimpan di peramban ini.</p>
+<label>Periode <input id="per" type="month" value="2026-11"></label>
+<div class="sum">
+<div class="box ok"><b id="nok">0</b>Tercapai (≥100%)</div>
+<div class="box warn"><b id="nwa">0</b>Waspada (95–99%)</div>
+<div class="box bad"><b id="nba">0</b>Di bawah 95%</div>
+</div>
+<h2>Indikator utama</h2>
+<div class="box scroll"><table>
+<thead><tr><th>Indikator</th><th>Target</th><th>Realisasi</th><th>Capaian</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<p>Untuk indikator bertanda ↓ (makin kecil makin baik), capaian dihitung 2 − realisasi/target.</p>
+<h2>Tren penjualan tenaga listrik 2026 (GWh)</h2>
+<div class="box">
+<svg id="chart" viewBox="0 0 600 190" role="img" aria-label="Grafik penjualan bulanan"></svg>
+<div class="months" id="months"></div>
+</div>
+<p><label>Muat data dari CSV (format sama dengan file pendukung) <input id="csv" type="file" accept=".csv"></label> <span id="msg" role="status"></span></p>
+<button id="reset">Kembalikan angka contoh</button>
+</main>
+<script>
+const K=[["Penjualan tenaga listrik (GWh)",70,68.4],["Pendapatan penjualan (Rp miliar)",105,106.2],["Harga jual rata-rata (Rp/kWh)",1500,1488],["Penambahan pelanggan",1200,1275],["Penambahan daya tersambung (MVA)",8,7.1],["Perolehan kWh P2TL (MWh)",250,262],["Pelunasan piutang lancar (%)",100,97.8],["Saldo tunggakan (Rp miliar)",3,3.4,1],["Transaksi PLN Mobile",9000,8650],["Waktu pasang baru (hari)",5,4.6,1]];
+const M="Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(" ");
+const fresh=()=>({per:"2026-11",k:K.map(r=>[r[1],r[2]]),m:[61,59,64,63,66,65,67,68,67,69,68.4,""]});
+let S=fresh();
+try{const v=JSON.parse(localStorage.getItem("niaga"));if(v&&v.k&&v.m)S=v}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem("niaga",JSON.stringify(S))}catch(e){}};
+function score(){
+ const n={ok:0,warn:0,bad:0};
+ K.forEach((r,i)=>{
+  const [t,a]=S.k[i],c=$("c"+i);
+  if(!(+t>0)||a===""){c.className="";c.innerHTML="Belum diisi";$("b"+i).innerHTML="";return}
+  const p=Math.max(0,(r[3]?2-a/t:a/t)*100),s=p>=100?"ok":p>=95?"warn":"bad";
+  n[s]++;c.className=s;c.textContent=p.toFixed(1)+"%";
+  $("b"+i).innerHTML=`<div class="bar ${s}"><i style="width:${Math.min(p,100)}%"></i></div>`;
+ });
+ $("nok").textContent=n.ok;$("nwa").textContent=n.warn;$("nba").textContent=n.bad;
+}
+function chart(){
+ const max=Math.max(1,...S.m.map(Number))*1.15;
+ $("chart").innerHTML=S.m.map((v,i)=>{const h=(+v||0)/max*150,x=i*50+8;return `<rect x="${x}" y="${165-h}" width="34" height="${h}" rx="3" fill="var(--cyan)"/><text x="${x+17}" y="182" text-anchor="middle" font-size="12" fill="var(--mute)">${M[i]}</text>`+(+v?`<text x="${x+17}" y="${158-h}" text-anchor="middle" font-size="12" fill="var(--ink)">${+v}</text>`:"")}).join("");
+}
+function draw(){
+ $("per").value=S.per;
+ $("rows").innerHTML=K.map((r,i)=>`<tr><td>${r[0]}${r[3]?" ↓":""}</td>${[0,1].map(j=>`<td><input type="number" step="any" data-k="${i}" data-j="${j}" value="${S.k[i][j]}" aria-label="${j?"Realisasi":"Target"} ${r[0]}"></td>`).join("")}<td id="c${i}"></td><td id="b${i}"></td></tr>`).join("");
+ $("months").innerHTML=S.m.map((v,i)=>`<label>${M[i]}<input type="number" step="any" data-m="${i}" value="${v}"></label>`).join("");
+ score();chart();
+}
+$("csv").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ let c=0;
+ (await f.text()).replace(/^\ufeff/,"").split(/\r?\n/).forEach(line=>{
+  const [j,nama,t,a]=line.split(";");
+  const num=v=>{const x=(v||"").trim().replace(",",".");return x===""||isNaN(x)?"":+x};
+  const i=K.findIndex(r=>r[0]===nama),m=M.indexOf(nama);
+  if(j==="kpi"&&i>=0){S.k[i]=[num(t),num(a)];c++}
+  else if(j==="bulan"&&m>=0){S.m[m]=num(a);c++}
+ });
+ $("msg").textContent=c?c+" baris dimuat.":"Tidak ada baris yang cocok. Gunakan pemisah titik koma dan nama indikator yang sama.";
+ if(c){save();draw()}
+ e.target.value="";
+};
+document.addEventListener("input",e=>{
+ const t=e.target,d=t.dataset;
+ if(t.type==="file")return;
+ if(d.k!==undefined){S.k[d.k][d.j]=t.value;score()}
+ else if(d.m!==undefined){S.m[d.m]=t.value;chart()}
+ else S.per=t.value;
+ save();
+});
+let armed;
+$("reset").onclick=e=>{
+ if(!armed){armed=1;e.target.textContent="Klik lagi untuk menghapus isian Anda";return}
+ armed=0;e.target.textContent="Kembalikan angka contoh";S=fresh();save();draw();
+};
+draw();
+</script>
+</body>
+</html>

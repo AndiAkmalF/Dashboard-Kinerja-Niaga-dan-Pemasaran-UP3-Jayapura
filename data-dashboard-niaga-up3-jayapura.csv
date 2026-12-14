@@ -1,0 +1,24 @@
+﻿jenis;nama;target;realisasi
+kpi;Penjualan tenaga listrik (GWh);70;68,4
+kpi;Pendapatan penjualan (Rp miliar);105;106,2
+kpi;Harga jual rata-rata (Rp/kWh);1500;1488
+kpi;Penambahan pelanggan;1200;1275
+kpi;Penambahan daya tersambung (MVA);8;7,1
+kpi;Perolehan kWh P2TL (MWh);250;262
+kpi;Pelunasan piutang lancar (%);100;97,8
+kpi;Saldo tunggakan (Rp miliar);3;3,4
+kpi;Transaksi PLN Mobile;9000;8650
+kpi;Waktu pasang baru (hari);5;4,6
+bulan;Jan;;61
+bulan;Feb;;59
+bulan;Mar;;64
+bulan;Apr;;63
+bulan;Mei;;66
+bulan;Jun;;65
+bulan;Jul;;67
+bulan;Agu;;68
+bulan;Sep;;67
+bulan;Okt;;69
+bulan;Nov;;68,4
+bulan;Des;;
+catatan;SEMUA ANGKA CONTOH, bukan data PLN;;
